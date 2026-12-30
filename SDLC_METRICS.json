@@ -1,0 +1,13 @@
+{
+  "success_rate": {
+    "compiled_ok": 4,
+    "syntax_failures": 0
+  },
+  "retry_rollback_frequency": 2,
+  "mttr_ms": 326000,
+  "stage1_epoch_ms": 1798650300000,
+  "stage7_epoch_ms": 1798655615512,
+  "end_to_end_latency_ms": 5315512,
+  "jacoco_line_ratio": 0.952853598014888,
+  "updated_at": "2026-12-30T19:29:43Z"
+}

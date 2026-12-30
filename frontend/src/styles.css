@@ -1,0 +1,153 @@
+:root {
+  --hypermint: #3effc0;
+  --tempermint: #035c67;
+  --tempermint-dark: #012529;
+  --darkmint: #002f32;
+  --champagne: #edebe7;
+  --white: #ffffff;
+  --button-ink: #00363d;
+  --danger: #ea565b;
+  --ok: #008f83;
+  color: var(--darkmint);
+  font-family: Inter, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  background: var(--champagne);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header,
+.footer {
+  background: var(--tempermint);
+  color: var(--white);
+  padding: 1rem 1.5rem;
+}
+
+.wordmark {
+  margin: 0;
+  color: var(--hypermint);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.main {
+  flex: 1;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tagline {
+  font-style: italic;
+  color: var(--darkmint);
+  margin: 0 0 1.5rem;
+}
+
+.status {
+  margin: 0;
+}
+
+.card {
+  width: 100%;
+  max-width: 40rem;
+  background: var(--white);
+  border-radius: 8px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+h1 {
+  margin: 0 0 0.75rem;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--tempermint-dark);
+}
+
+label {
+  font-weight: 500;
+}
+
+input {
+  height: 3rem;
+  border: 1px solid var(--tempermint);
+  border-radius: 8px;
+  padding: 0 0.75rem;
+  font: inherit;
+  color: var(--darkmint);
+  background: var(--white);
+}
+
+input:focus {
+  outline: 2px solid var(--tempermint);
+  outline-offset: 1px;
+}
+
+button {
+  margin-top: 0.75rem;
+  border: 0;
+  border-radius: 8px;
+  padding: 16px 32px;
+  background: var(--hypermint);
+  color: var(--button-ink);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.8;
+}
+
+button.link {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--tempermint);
+  font-weight: 500;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.problem {
+  color: var(--danger);
+  margin: 0.5rem 0 0;
+}
+
+.signed-in .full-name {
+  margin: 0;
+  color: var(--ok);
+  font-weight: 500;
+}
+
+.secondary {
+  margin: 0;
+}
+
+.footer {
+  color: var(--champagne);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

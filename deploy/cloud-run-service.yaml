@@ -1,0 +1,66 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: control-center-registration
+  annotations:
+    run.googleapis.com/ingress: all
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/maxScale: "2"
+        run.googleapis.com/container-dependencies: '{"app":["cloud-sql-proxy"]}'
+        run.googleapis.com/execution-environment: gen2
+    spec:
+      containerConcurrency: 40
+      timeoutSeconds: 300
+      containers:
+        - name: app
+          image: us-central1-docker.pkg.dev/project-180c3712-9a1a-405d-b11/registration/control-center-registration:0.1.0
+          ports:
+            - containerPort: 8080
+          resources:
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          env:
+            - name: DB_URL
+              value: jdbc:postgresql://127.0.0.1:5432/registration
+            - name: DB_USER
+              value: registration
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: registration-db-password
+                  key: latest
+            - name: JWT_SIGNING_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: registration-jwt-signing-key
+                  key: latest
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            periodSeconds: 5
+            failureThreshold: 36
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            periodSeconds: 30
+        - name: cloud-sql-proxy
+          image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.18.2
+          args:
+            - --address=127.0.0.1
+            - --port=5432
+            - project-180c3712-9a1a-405d-b11:us-central1:registration-pg
+          resources:
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          startupProbe:
+            tcpSocket:
+              port: 5432
+            periodSeconds: 1
+            failureThreshold: 30
