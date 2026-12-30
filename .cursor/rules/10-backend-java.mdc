@@ -1,0 +1,27 @@
+---
+description: Registration backend stack, auth tokens, and test contract
+globs: backend/**
+alwaysApply: false
+---
+
+# Backend implementation contract
+
+Read `specs/greenfield/PRD.md`, `SYSTEM_DESIGN.md`, `TECH_STACK.md`, and `TESTING_PLAN.md` before changing matching files. The HTTP contract is `specs/contracts/openapi.yaml`.
+
+## Stack
+
+Java 21, Spring Boot 4.2.1 parent, Spring Security 7.2.1, Maven 3.6.3+, Web MVC, JPA, Flyway, PostgreSQL driver, Argon2id via BouncyCastle, `bucket4j_jdk17-core`, Nimbus JWT via the resource-server starter, Actuator, `starter-test`, H2 in test scope, JaCoCo line coverage ≥ 0.80. Module root is `backend/`. Package `com.yitinsun.registration`. API DTOs are Java `record`s. Do not add JJWT. Do not set a JWT issuer URI.
+
+Do not add Lombok, Redis, Kafka, or a checked-in service-account key. Do not use BCrypt as the password encoder. Do not disable CSRF. Greenfield v1 excluded springdoc. Signed playbook 01 added springdoc 3.3.0.
+
+`application.yml` holds placeholders only: `DB_URL`, `DB_USER`, `DB_PASSWORD`, and `JWT_SIGNING_KEY`.
+
+## Domain
+
+PostgreSQL tables `users`, `refresh_tokens`, and `auth_audit_logs` as in `SYSTEM_DESIGN.md`. Store only the SHA-256 digest of a refresh token. Access token lifetime is 10 minutes. Refresh family absolute expiry is 7 days.
+
+`POST /api/v1/auth/register` returns **201**. `POST /api/v1/auth/login` returns **200** or a generic **401**. `POST /api/v1/auth/refresh` rotates the cookie. `GET /api/v1/control-center/me` requires a Bearer token. An unknown path returns **404**. Password reset and OAuth are out of v1.
+
+## Tests
+
+Mandatory classes and cases in `TESTING_PLAN.md`, including `AuthLocalFlowTest`. Gate 4 command: `mvn clean test` from `backend/`. Tests use H2. They do not call Cloud SQL, Secret Manager, Docker, or Testcontainers.

@@ -1,0 +1,76 @@
+backend/                          # Spring Boot module; package com.yitinsun.registration
+├── pom.xml                         # groupId com.yitinsun, artifact registration
+└── src/
+    ├── main/
+    │   ├── java/com/yitinsun/registration/
+    │   │   ├── RegistrationApplication.java
+    │   │   ├── api/
+    │   │   │   ├── AuthController.java             # csrf, register, login, refresh, logout
+    │   │   │   ├── ControlCenterController.java    # GET /api/v1/control-center/me
+    │   │   │   ├── RegisterRequest.java
+    │   │   │   ├── LoginRequest.java
+    │   │   │   ├── AuthResponse.java
+    │   │   │   ├── UserSummary.java
+    │   │   │   ├── ProblemWriter.java
+    │   │   │   └── GlobalExceptionHandler.java     # RFC 9457 ProblemDetail
+    │   │   ├── application/
+    │   │   │   ├── AuthService.java                # Argon2id, lock, rotation, reuse
+    │   │   │   ├── AuthResult.java
+    │   │   │   ├── AuthFailedException.java
+    │   │   │   └── DuplicateAccountException.java
+    │   │   ├── domain/
+    │   │   │   ├── UserAccount.java
+    │   │   │   ├── RefreshToken.java
+    │   │   │   ├── AuthAuditLog.java
+    │   │   │   └── AuthEventType.java
+    │   │   ├── persistence/
+    │   │   │   ├── UserRepository.java
+    │   │   │   ├── RefreshTokenRepository.java     # findByTokenHashForUpdate
+    │   │   │   └── AuthAuditLogRepository.java
+    │   │   ├── security/
+    │   │   │   ├── JwtService.java
+    │   │   │   ├── JwtAuthenticationFilter.java
+    │   │   │   ├── RefreshTokenHasher.java         # SHA-256 hex
+    │   │   │   └── LoginRateLimiter.java           # Bucket4j, login and register
+    │   │   └── config/
+    │   │       ├── SecurityConfig.java             # csrf.spa(), STATELESS, unknown path 404
+    │   │       ├── OpenApiConfig.java              # signed springdoc info; same-origin server
+    │   │       ├── SecretConfig.java               # JWT_SIGNING_KEY, DB_PASSWORD names
+    │   │       ├── AuthProperties.java
+    │   │       ├── CorsProperties.java
+    │   │       ├── JacksonConfig.java
+    │   │       └── ObservabilityConfig.java
+    │   └── resources/
+    │       ├── application.yml                     # ${DB_URL} ${DB_USER} ${DB_PASSWORD} ${JWT_SIGNING_KEY}
+    │       ├── application-local.yml               # profile local; local PostgreSQL
+    │       └── db/migration/
+    │           └── V1__init_auth_schema.sql
+    └── test/
+        ├── resources/
+        │   ├── application.yml                     # H2, test-only signing key, cookie-secure false
+        │   └── db/migration-h2/
+        │       └── V1__init_auth_schema.sql        # same tables; TIMESTAMP WITH TIME ZONE
+        └── java/com/yitinsun/registration/
+            ├── api/AuthLocalFlowTest.java          # register, login, refresh reuse, /me, unknown path
+            ├── api/BrownfieldPathsTest.java        # swagger docs and closed paths
+            ├── application/AuthServiceTest.java    # lock, dummy hash, rotation, reuse
+            ├── security/JwtServiceTest.java
+            └── persistence/RefreshTokenRepositoryTest.java
+frontend/                         # React client; started after backend Gate 4 was green
+├── package.json
+├── package-lock.json
+├── index.html
+├── vite.config.ts                  # proxies /api and /actuator to localhost:8080
+├── tsconfig.json
+└── src/
+    ├── main.tsx                    # calls bootstrapSession once
+    ├── vite-env.d.ts
+    ├── setupTests.ts
+    ├── styles.css
+    ├── App.tsx                     # auth form or signed-in panel
+    ├── App.test.tsx
+    ├── App.integration.test.tsx    # skipped unless AUTH_API_BASE is set
+    ├── api/
+    │   └── apiClient.ts            # in-memory access token; CSRF; 401 refresh queue
+    └── components/
+        └── AuthForm.tsx

@@ -1,0 +1,59 @@
+AGENTS.md
+GATE2_APPROVAL.txt                 # [APPROVED: yitin] is on file; do not invent a signature
+SDLC_AUDIT_LOG.json
+SDLC_METRICS.json
+README.md
+.env.example                       # local env names only; no secret values
+.gitignore
+.assets/
+├── SDD-Structure.txt                # this map; specs win when a design note disagrees
+├── backend-frontend.txt             # class and file map; not a second contract
+├── Control-Center-Registration-Guidelines.md  # page brochure; does not generate code
+└── SDD-Summary-Report.md            # judges the tree; does not generate code
+.notes/
+└── app-design-01.md                 # design input; specs win on disagreement
+.cursor/
+├── rules/
+│   ├── 00-lifecycle.mdc             # alwaysApply: Gate 2, stage order, 3-retry stop
+│   ├── 10-backend-java.mdc          # globs: backend/**
+│   └── 20-frontend-react.mdc        # globs: frontend/**/*.{ts,tsx}
+└── skills/
+    └── control-center-registration-sdlc/SKILL.md
+specs/
+├── greenfield/                      # these files generate the backend
+│   ├── PRD.md                       # register, login, csrf, refresh, logout, /me
+│   ├── SYSTEM_DESIGN.md             # PostgreSQL users, refresh families, CSRF, JWT
+│   ├── TECH_STACK.md                # Java 21, Boot 4.2.1, Security 7.2.1, Cloud SQL 18
+│   ├── TESTING_PLAN.md
+│   ├── INSTRUCTIONS.md
+│   └── ORCHESTRATION_MANIFEST.md
+├── domain/
+│   └── glossary.md                  # access token, refresh family, CSRF, lock
+├── contracts/
+│   └── openapi.yaml                 # same paths and status codes as PRD.md
+├── brownfield/                      # one playbook per change, after Gate 4
+│   ├── 01-add-swagger.md
+│   ├── 02-legal-paths.md
+│   ├── 03-security-boundary.md
+│   └── 04-refine.md
+├── frontend/                        # React client; uses the OpenAPI contract
+│   ├── PRD.md                       # register, sign in, bootstrap session, logout
+│   ├── DESIGN.md                    # Control Center style; auth form and signed-in panel
+│   ├── TECH_STACK.md                # Node 24, React 19.3, TypeScript 7.1, Vite 8.4, Axios 1.23.0
+│   └── TESTING_PLAN.md
+└── scenarios/                       # evaluation indexes only
+    ├── 01-greenfield.md
+    ├── 02-brownfield.md
+    └── 03-ambiguous.md              # v1 picks; do not implement a discarded option
+backend/                             # package com.yitinsun.registration; Stage 3 after Gate 2
+frontend/                            # React client; start only after backend Gate 4 is green
+Dockerfile                           # same-site image: React build plus the API jar
+.dockerignore
+deploy/
+└── cloud-run-service.yaml           # Cloud Run service and Cloud SQL Auth Proxy sidecar
+
+Implementation order
+1. Backend Stage 3 after Gate 2.
+2. Backend Gate 4 is `mvn clean test` from `backend/`. A green Gate 4 means the backend is implemented.
+3. Then start the React client from `specs/frontend/`. Style follows https://www.controlcenter.com/ as recorded in `specs/frontend/DESIGN.md`.
+4. Do not generate `frontend/src/**` or `frontend/package.json` before that green Gate 4.

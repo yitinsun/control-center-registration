@@ -1,0 +1,262 @@
+openapi: 3.0.3
+info:
+  title: Control Center Registration API
+  version: 0.1.0
+  description: >
+    Register, sign in, refresh, sign out, and read the current user.
+    Matches specs/greenfield/PRD.md. Swagger UI is a brownfield playbook,
+    not this contract. Password reset and OAuth are out of v1.
+servers:
+  - url: http://localhost:8080
+    description: Local default
+paths:
+  /api/v1/auth/csrf:
+    get:
+      operationId: getCsrf
+      summary: Issue the CSRF cookie
+      tags: [Auth]
+      responses:
+        '204':
+          description: XSRF-TOKEN cookie written
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: XSRF-TOKEN cookie readable by JavaScript
+  /api/v1/auth/register:
+    post:
+      operationId: register
+      summary: Create an account
+      tags: [Auth]
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Account created. Refresh cookie set.
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: cc_refresh_token HttpOnly cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '429':
+          $ref: '#/components/responses/Problem429'
+  /api/v1/auth/login:
+    post:
+      operationId: login
+      summary: Sign in
+      tags: [Auth]
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Signed in. Refresh cookie set.
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '429':
+          $ref: '#/components/responses/Problem429'
+  /api/v1/auth/refresh:
+    post:
+      operationId: refresh
+      summary: Rotate the refresh token and issue a new access token
+      tags: [Auth]
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+        - $ref: '#/components/parameters/RefreshCookie'
+      responses:
+        '200':
+          description: New access token and rotated refresh cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+  /api/v1/auth/logout:
+    post:
+      operationId: logout
+      summary: Revoke the refresh token and clear the cookie
+      tags: [Auth]
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+        - $ref: '#/components/parameters/RefreshCookie'
+      responses:
+        '204':
+          description: Signed out
+        '403':
+          $ref: '#/components/responses/Problem403'
+  /api/v1/control-center/me:
+    get:
+      operationId: currentUser
+      summary: Read the authenticated user
+      tags: [ControlCenter]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSummary'
+        '401':
+          $ref: '#/components/responses/Problem401'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    CsrfHeader:
+      name: X-XSRF-TOKEN
+      in: header
+      required: true
+      schema:
+        type: string
+    RefreshCookie:
+      name: cc_refresh_token
+      in: cookie
+      required: false
+      schema:
+        type: string
+  responses:
+    Problem400:
+      description: Invalid body
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Problem401:
+      description: Authentication failed
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Problem403:
+      description: CSRF token missing or invalid
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Problem409:
+      description: Email or username already registered
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Problem429:
+      description: Rate limit exceeded
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    RegisterRequest:
+      type: object
+      additionalProperties: false
+      required: [fullName, username, email, password]
+      properties:
+        fullName:
+          type: string
+          minLength: 2
+          maxLength: 150
+        username:
+          type: string
+          pattern: '^[a-zA-Z0-9._-]{3,30}$'
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        password:
+          type: string
+          minLength: 12
+          maxLength: 128
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        password:
+          type: string
+          maxLength: 128
+    UserSummary:
+      type: object
+      additionalProperties: false
+      required: [id, email, username, fullName, role]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        username:
+          type: string
+        fullName:
+          type: string
+        role:
+          type: string
+    AuthResponse:
+      type: object
+      additionalProperties: false
+      required: [accessToken, expiresInSeconds, user]
+      properties:
+        accessToken:
+          type: string
+        expiresInSeconds:
+          type: integer
+          example: 600
+        user:
+          $ref: '#/components/schemas/UserSummary'
+    Problem:
+      type: object
+      description: RFC 9457 problem detail. type is about:blank.
+      required: [title, status]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string

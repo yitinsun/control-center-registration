@@ -1,0 +1,25 @@
+---
+description: React client — auth API, in-memory token, CSRF, Vite proxy
+globs: frontend/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Frontend implementation contract
+
+Read `specs/frontend/PRD.md`, `DESIGN.md`, `TECH_STACK.md`, and `TESTING_PLAN.md` before changing matching files. Words come from `specs/domain/glossary.md`.
+
+## API
+
+The client calls only the operations in `specs/contracts/openapi.yaml`: CSRF bootstrap, register, login, refresh, logout, and `GET /api/v1/control-center/me`. It sends `X-XSRF-TOKEN` on unsafe methods. It does not add password reset, OAuth, or a second error shape.
+
+Keep the access token in memory. Do not write tokens to `localStorage` or `sessionStorage`.
+
+Dev traffic goes through the Vite proxy in `TECH_STACK.md`. Do not call `http://localhost:8080` from the browser.
+
+## Stack
+
+Node.js 24, React 19.3, TypeScript 7.1, Vite 8.4, Axios 1.23.0. Dependencies are the allow-list in `specs/frontend/TECH_STACK.md`. `withXSRFToken` is the boolean `true`. No UI kit and no analytics SDK.
+
+## UI
+
+Start this client only after backend Gate 4 is green. Follow `specs/frontend/DESIGN.md`, which takes style from [Control Center](https://www.controlcenter.com/). Show `detail` from a problem body. Sign-in **401** uses one generic line. After register or login, show the signed-in card. Sign out returns to the form.

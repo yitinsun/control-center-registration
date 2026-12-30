@@ -1,0 +1,8 @@
+[APPROVED: yitin]
+[APPROVED: yitin] specs/brownfield/*.md
+
+A person writes one approval line before Stage 3. The line starts with a bracket, the word APPROVED, a colon, a space, the engineer id, and a closing bracket.
+Do not invent that signature.
+Do not create or edit backend/pom.xml or backend/src until that line exists.
+
+After that first approval, repairing the implementation so it matches the current contract does not need a new human signature.

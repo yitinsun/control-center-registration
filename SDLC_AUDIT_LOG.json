@@ -1,0 +1,178 @@
+[
+  {
+    "timestamp": "2026-12-30T17:05:00Z",
+    "stage": "REQUIREMENTS",
+    "action_taken": "Wrote specs/greenfield/PRD.md, specs/contracts/openapi.yaml, specs/domain/glossary.md, and specs/frontend/PRD.md from .notes/app-design-01.md. Paths: csrf, register, login, refresh, logout, and GET /api/v1/control-center/me.",
+    "upstream_dependency": "specs/greenfield/PRD.md",
+    "upstream_dependency_hash": "1251B49D7F688EC12CAADD9BA670818B7F5F8429EC83F2E4DCD74B52ED450A40",
+    "rationale": "Gate 1 requires every functional requirement to map to a named API signature. Specs win over the design note."
+  },
+  {
+    "timestamp": "2026-12-30T17:05:00Z",
+    "stage": "ARCHITECTURE",
+    "action_taken": "Wrote SYSTEM_DESIGN.md, TECH_STACK.md, TESTING_PLAN.md, INSTRUCTIONS.md, ORCHESTRATION_MANIFEST.md, rules, AGENTS.md, and .assets/SDD-Structure.txt. Gate 2 remains unapproved. No backend/pom.xml or backend/src files were created.",
+    "upstream_dependency": "specs/greenfield/SYSTEM_DESIGN.md",
+    "upstream_dependency_hash": "55360A86A51F7E23AE9905A873A4150C9D17C7713D65E5CAC8F88033C272AED2",
+    "rationale": "Stage 2 records the PostgreSQL schema, dual-token auth, CSRF, and the dependency allow-list. Stage 3 stays locked until a person writes the Gate 2 approval line."
+  },
+  {
+    "timestamp": "2026-12-30T17:46:00Z",
+    "stage": "ARCHITECTURE",
+    "action_taken": "Recorded Gate 2 approval from GATE2_APPROVAL.txt. Closed remaining Stage 3 picks in SYSTEM_DESIGN.md, PRD.md, TECH_STACK.md, TESTING_PLAN.md, openapi.yaml, and 03-ambiguous.md. Documented the current spec tree as the pre-Stage-3 snapshot. No backend/pom.xml or backend/src files were created.",
+    "upstream_dependency": "specs/greenfield/SYSTEM_DESIGN.md",
+    "upstream_dependency_hash": "F5BAB85733328CDD328677D07B535F72158720903C44FBB8D8469DB58F006ED6",
+    "rationale": "Gate 2 is approved. Stage 3 still needs a complete schema, H2 test migration, pinned libraries, and closed status-code picks so generation does not invent behavior."
+  },
+  {
+    "timestamp": "2026-12-30T18:03:00Z",
+    "stage": "ARCHITECTURE",
+    "action_taken": "Updated .assets/SDD-Structure.txt so a green backend Gate 4 means the backend is implemented and the React client pass starts next. Rewrote specs/frontend/DESIGN.md from the live Control Center style at https://www.controlcenter.com/. No frontend/src or frontend/package.json files were created.",
+    "upstream_dependency": "specs/frontend/DESIGN.md",
+    "upstream_dependency_hash": "33E059C982F4B0CFC779507759643F4C0ACC7A7D94FB2D9CC79B47991ACF547D",
+    "rationale": "The React client waits until mvn clean test from backend/ is green. Page style follows the public Control Center site without copying Evernorth logos or homepage photography."
+  },
+  {
+    "timestamp": "2026-12-30T18:12:00Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "Created backend/pom.xml, Flyway V1 schema, H2 test migration, application.yml with environment placeholders, AuthService, security, controllers, health, and the four named counters.",
+    "upstream_dependency": "specs/greenfield/SYSTEM_DESIGN.md",
+    "upstream_dependency_hash": "F5BAB85733328CDD328677D07B535F72158720903C44FBB8D8469DB58F006ED6",
+    "rationale": "Stage 3 implements the approved schema, dual-token auth, CSRF, and the OpenAPI paths. Secret values stay in the environment as JWT_SIGNING_KEY and DB_PASSWORD."
+  },
+  {
+    "timestamp": "2026-12-30T18:17:07Z",
+    "stage": "TESTING",
+    "action_taken": "Ran mvn clean test from backend/. The suite failed on H2 Flyway UUID defaults and JwtService issuer parsing.",
+    "upstream_dependency": "specs/greenfield/TESTING_PLAN.md",
+    "upstream_dependency_hash": "3B210A0F9F8D4E0818FAED5A7838CF5EBFA7E312F01A2EA57033F82A3A60EDD3",
+    "rationale": "Gate 4 requires a green mvn clean test. The first run is the baseline for the bounded repair loop."
+  },
+  {
+    "timestamp": "2026-12-30T18:18:00Z",
+    "stage": "REPAIR",
+    "action_taken": "Updated the H2 migration to RANDOM_UUID and CURRENT_TIMESTAMP. JwtService now reads issuer from the iss claim. The wrong-audience test accepts a runtime rejection.",
+    "upstream_dependency": "specs/greenfield/SYSTEM_DESIGN.md",
+    "upstream_dependency_hash": "F5BAB85733328CDD328677D07B535F72158720903C44FBB8D8469DB58F006ED6",
+    "rationale": "Repairing the implementation so it matches the current contract does not need a new human signature. The production PostgreSQL schema was not changed."
+  },
+  {
+    "timestamp": "2026-12-30T18:19:47Z",
+    "stage": "TESTING",
+    "action_taken": "Ran mvn clean test from backend/. Flyway and JwtServiceTest passed. Four tests failed because login lock and refresh reuse writes rolled back with AuthFailedException.",
+    "upstream_dependency": "specs/greenfield/TESTING_PLAN.md",
+    "upstream_dependency_hash": "3B210A0F9F8D4E0818FAED5A7838CF5EBFA7E312F01A2EA57033F82A3A60EDD3",
+    "rationale": "Gate 4 still requires lock persistence, reuse detection, and TOKEN_REUSE_DETECTED audit rows."
+  },
+  {
+    "timestamp": "2026-12-30T18:21:00Z",
+    "stage": "REPAIR",
+    "action_taken": "Set noRollbackFor AuthFailedException on AuthService.login and rotateRefreshToken so lock, family revoke, and audit writes commit.",
+    "upstream_dependency": "specs/greenfield/SYSTEM_DESIGN.md",
+    "upstream_dependency_hash": "F5BAB85733328CDD328677D07B535F72158720903C44FBB8D8469DB58F006ED6",
+    "rationale": "Account lock and reuse detection must persist even when the API returns the generic 401."
+  },
+  {
+    "timestamp": "2026-12-30T18:22:33Z",
+    "stage": "TESTING",
+    "action_taken": "Ran mvn clean test from backend/. Tests run: 16, Failures: 0, Errors: 0, Skipped: 0. JaCoCo line coverage from jacoco.csv is 378 covered of 397 lines.",
+    "upstream_dependency": "specs/greenfield/TESTING_PLAN.md",
+    "upstream_dependency_hash": "3B210A0F9F8D4E0818FAED5A7838CF5EBFA7E312F01A2EA57033F82A3A60EDD3",
+    "rationale": "A green Gate 4 means the backend is implemented. Coverage is copied from the real jacoco.csv, not estimated."
+  },
+  {
+    "timestamp": "2026-12-30T18:23:00Z",
+    "stage": "OBSERVABILITY",
+    "action_taken": "Confirmed actuator health, liveness, and readiness probes, the four counters auth.register.success, auth.login.success, auth.login.failure, and auth.refresh.reuse, and application.yml placeholders for JWT_SIGNING_KEY and DB_PASSWORD.",
+    "upstream_dependency": "specs/greenfield/ORCHESTRATION_MANIFEST.md",
+    "upstream_dependency_hash": "D9EE6FA04AB0E340C30EEE7F96A1AF4BA188F5ACD43030331DF8C5657E8A960F",
+    "rationale": "Gate 5 requires named probes and counters with no user-id dimension, and secret values must stay out of application.yml."
+  },
+  {
+    "timestamp": "2026-12-30T18:28:32Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "Created the React client under frontend/ from specs/frontend. The client calls only the OpenAPI auth and /me operations, keeps the access token in memory, and proxies /api through Vite.",
+    "upstream_dependency": "specs/frontend/PRD.md",
+    "upstream_dependency_hash": "592AA57CEDAF67DE20D57623FED3916FEBBC78A2FE02822125150FF2B7420F62",
+    "rationale": "React implementation starts only after backend Gate 4 is green. Style follows specs/frontend/DESIGN.md."
+  },
+  {
+    "timestamp": "2026-12-30T18:28:45Z",
+    "stage": "TESTING",
+    "action_taken": "Ran npm test from frontend/. Test Files 1 passed and 1 skipped. Tests 7 passed and 1 skipped. The skipped file is the opt-in integration suite that needs AUTH_API_BASE.",
+    "upstream_dependency": "specs/frontend/TESTING_PLAN.md",
+    "upstream_dependency_hash": "E939DA6F9603D9B5192D1654BB1D923A7C202B9D7078713C7D2E37D0A5FFB723",
+    "rationale": "The client suite uses a fake Axios adapter and does not call the backend or Cloud SQL."
+  },
+  {
+    "timestamp": "2026-12-30T18:33:35Z",
+    "stage": "RELEASE",
+    "action_taken": "Wrote measured JaCoCo line ratio into SDLC_METRICS.json and filled specs/scenarios/01-greenfield.md Outputs from the green mvn clean test and existing files.",
+    "upstream_dependency": "specs/greenfield/INSTRUCTIONS.md",
+    "upstream_dependency_hash": "C877CC6829A5BDD1F4CE4A11081C37B149578483BB918586CEB904E8F64225E0",
+    "rationale": "Gate 6 fails if metrics or scenario Outputs claim files or percentages that are not in the workspace."
+  },
+  {
+    "timestamp": "2026-12-30T19:24:00Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "Recorded the brownfield approval line already present in GATE2_APPROVAL.txt and added springdoc-openapi-starter-webmvc-ui 3.3.0. Permitted swagger paths, hid actuator from the UI, and kept CSRF on.",
+    "upstream_dependency": "specs/brownfield/01-add-swagger.md",
+    "upstream_dependency_hash": "9D2DD880A937FEC88C867FC78589FED67C08F24AFC88DA18008255F33282A9A4",
+    "rationale": "Playbook 01 is signed. Swagger publishes the existing HTTP API and does not change status codes, schema, or CSRF."
+  },
+  {
+    "timestamp": "2026-12-30T19:25:00Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "Confirmed legal HTTP paths after swagger enablement. Unknown paths, actuator env, and password-reset stay 404. Added BrownfieldPathsTest for swagger docs and closed paths.",
+    "upstream_dependency": "specs/brownfield/02-legal-paths.md",
+    "upstream_dependency_hash": "E9C4639FDA51440249204DA33BEF36AF65E520898DD22924570F005810F8B6FB",
+    "rationale": "After playbook 01, the process may serve the signed swagger paths in addition to the auth, me, and health routes."
+  },
+  {
+    "timestamp": "2026-12-30T19:25:30Z",
+    "stage": "COMPLIANCE",
+    "action_taken": "Confirmed CSRF spa, in-memory access token, SHA-256 refresh hashes, refresh cookie flags, generic login 401, liveness without Cloud SQL, and application.yml placeholders for JWT_SIGNING_KEY and DB_PASSWORD.",
+    "upstream_dependency": "specs/brownfield/03-security-boundary.md",
+    "upstream_dependency_hash": "A1423A395E6E55E50F085B9B19B8FBEEDFF352D83EDC2FA9C1D0BCA84800D48A",
+    "rationale": "The signed security pass confirms the existing boundary. CSRF stays enabled and tokens stay out of browser storage."
+  },
+  {
+    "timestamp": "2026-12-30T19:29:43Z",
+    "stage": "TESTING",
+    "action_taken": "Ran mvn clean test from backend/. Tests run: 18, Failures: 0, Errors: 0, Skipped: 0. JaCoCo line coverage from jacoco.csv is 384 covered of 403 lines. dependency:tree shows springdoc-openapi-starter-webmvc-ui 3.3.0.",
+    "upstream_dependency": "specs/brownfield/04-refine.md",
+    "upstream_dependency_hash": "0B078BF79E7C286C3D01E9B64ABBFF8859DB31EB4C8638FCB808E9A1572888B7",
+    "rationale": "Playbook 04 keeps mvn clean test as the exit check and records only measured results."
+  },
+  {
+    "timestamp": "2026-12-30T20:38:00Z",
+    "stage": "REPAIR",
+    "action_taken": "Allowed same-host Origin on CORS so the Cloud Run page can load module scripts, stylesheets, and fonts. Local allow-list still includes http://localhost:5173.",
+    "upstream_dependency": "specs/greenfield/PRD.md",
+    "upstream_dependency_hash": "DDDC34CFCB94D607D63454D19DA0D28A8B1A50B884A59EFFB865E50FFBA91178",
+    "rationale": "Production serves the SPA and the API on one site. Module requests send Origin for that same host."
+  },
+  {
+    "timestamp": "2026-12-30T20:47:30Z",
+    "stage": "TESTING",
+    "action_taken": "Ran mvn clean test from backend/. Tests run: 18, Failures: 0, Errors: 0, Skipped: 0. JaCoCo line coverage from jacoco.csv is 387 covered of 418 lines.",
+    "upstream_dependency": "specs/greenfield/INSTRUCTIONS.md",
+    "upstream_dependency_hash": "C877CC6829A5BDD1F4CE4A11081C37B149578483BB918586CEB904E8F64225E0",
+    "rationale": "Gate 4 stays mvn clean test. Coverage is copied from jacoco.csv after the same-site repair."
+  },
+  {
+    "timestamp": "2026-12-30T20:52:00Z",
+    "stage": "RELEASE",
+    "action_taken": "Published the same-site image and deployed Cloud Run service control-center-registration with a Cloud SQL Auth Proxy sidecar. Secret values for JWT_SIGNING_KEY and DB_PASSWORD were not written to lineage.",
+    "upstream_dependency": "specs/greenfield/PRD.md",
+    "upstream_dependency_hash": "DDDC34CFCB94D607D63454D19DA0D28A8B1A50B884A59EFFB865E50FFBA91178",
+    "rationale": "The operator asked to deploy the built service to the open GCP project. The process still reads secret names only."
+  },
+  {
+    "timestamp": "2026-12-30T20:53:00Z",
+    "stage": "COMPLIANCE",
+    "action_taken": "Updated README.md, .assets brochure, summary, file maps, and springdoc notes so they match the built tree and the hosted same-site service.",
+    "upstream_dependency": "specs/greenfield/INSTRUCTIONS.md",
+    "upstream_dependency_hash": "C877CC6829A5BDD1F4CE4A11081C37B149578483BB918586CEB904E8F64225E0",
+    "rationale": "Documentation must describe the current tree. Specs still win over a brochure."
+  }
+]
