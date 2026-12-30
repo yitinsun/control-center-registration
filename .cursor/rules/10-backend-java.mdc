@@ -12,7 +12,7 @@ Read `specs/greenfield/PRD.md`, `SYSTEM_DESIGN.md`, `TECH_STACK.md`, and `TESTIN
 
 Java 21, Spring Boot 4.2.1 parent, Spring Security 7.2.1, Maven 3.6.3+, Web MVC, JPA, Flyway, PostgreSQL driver, Argon2id via BouncyCastle, `bucket4j_jdk17-core`, Nimbus JWT via the resource-server starter, Actuator, `starter-test`, H2 in test scope, JaCoCo line coverage ≥ 0.80. Module root is `backend/`. Package `com.yitinsun.registration`. API DTOs are Java `record`s. Do not add JJWT. Do not set a JWT issuer URI.
 
-Do not add springdoc, Lombok, Redis, Kafka, or a checked-in service-account key. Do not use BCrypt as the password encoder. Do not disable CSRF.
+Do not add Lombok, Redis, Kafka, or a checked-in service-account key. Do not use BCrypt as the password encoder. Do not disable CSRF. Greenfield v1 excluded springdoc. Signed playbook 01 added springdoc 3.3.0.
 
 `application.yml` holds placeholders only: `DB_URL`, `DB_USER`, `DB_PASSWORD`, and `JWT_SIGNING_KEY`.
 

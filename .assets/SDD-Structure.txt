@@ -7,7 +7,7 @@ README.md
 .gitignore
 .assets/
 ├── SDD-Structure.txt                # this map; specs win when a design note disagrees
-├── backend-frontend.txt             # planned class and file map; not a second contract
+├── backend-frontend.txt             # class and file map; not a second contract
 ├── Control-Center-Registration-Guidelines.md  # page brochure; does not generate code
 └── SDD-Summary-Report.md            # judges the tree; does not generate code
 .notes/
@@ -47,6 +47,10 @@ specs/
     └── 03-ambiguous.md              # v1 picks; do not implement a discarded option
 backend/                             # package com.yitinsun.registration; Stage 3 after Gate 2
 frontend/                            # React client; start only after backend Gate 4 is green
+Dockerfile                           # same-site image: React build plus the API jar
+.dockerignore
+deploy/
+└── cloud-run-service.yaml           # Cloud Run service and Cloud SQL Auth Proxy sidecar
 
 Implementation order
 1. Backend Stage 3 after Gate 2.

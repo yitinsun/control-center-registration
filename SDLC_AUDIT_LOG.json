@@ -142,5 +142,37 @@
     "upstream_dependency": "specs/brownfield/04-refine.md",
     "upstream_dependency_hash": "0B078BF79E7C286C3D01E9B64ABBFF8859DB31EB4C8638FCB808E9A1572888B7",
     "rationale": "Playbook 04 keeps mvn clean test as the exit check and records only measured results."
+  },
+  {
+    "timestamp": "2026-12-30T20:38:00Z",
+    "stage": "REPAIR",
+    "action_taken": "Allowed same-host Origin on CORS so the Cloud Run page can load module scripts, stylesheets, and fonts. Local allow-list still includes http://localhost:5173.",
+    "upstream_dependency": "specs/greenfield/PRD.md",
+    "upstream_dependency_hash": "DDDC34CFCB94D607D63454D19DA0D28A8B1A50B884A59EFFB865E50FFBA91178",
+    "rationale": "Production serves the SPA and the API on one site. Module requests send Origin for that same host."
+  },
+  {
+    "timestamp": "2026-12-30T20:47:30Z",
+    "stage": "TESTING",
+    "action_taken": "Ran mvn clean test from backend/. Tests run: 18, Failures: 0, Errors: 0, Skipped: 0. JaCoCo line coverage from jacoco.csv is 387 covered of 418 lines.",
+    "upstream_dependency": "specs/greenfield/INSTRUCTIONS.md",
+    "upstream_dependency_hash": "C877CC6829A5BDD1F4CE4A11081C37B149578483BB918586CEB904E8F64225E0",
+    "rationale": "Gate 4 stays mvn clean test. Coverage is copied from jacoco.csv after the same-site repair."
+  },
+  {
+    "timestamp": "2026-12-30T20:52:00Z",
+    "stage": "RELEASE",
+    "action_taken": "Published the same-site image and deployed Cloud Run service control-center-registration with a Cloud SQL Auth Proxy sidecar. Secret values for JWT_SIGNING_KEY and DB_PASSWORD were not written to lineage.",
+    "upstream_dependency": "specs/greenfield/PRD.md",
+    "upstream_dependency_hash": "DDDC34CFCB94D607D63454D19DA0D28A8B1A50B884A59EFFB865E50FFBA91178",
+    "rationale": "The operator asked to deploy the built service to the open GCP project. The process still reads secret names only."
+  },
+  {
+    "timestamp": "2026-12-30T20:53:00Z",
+    "stage": "COMPLIANCE",
+    "action_taken": "Updated README.md, .assets brochure, summary, file maps, and springdoc notes so they match the built tree and the hosted same-site service.",
+    "upstream_dependency": "specs/greenfield/INSTRUCTIONS.md",
+    "upstream_dependency_hash": "C877CC6829A5BDD1F4CE4A11081C37B149578483BB918586CEB904E8F64225E0",
+    "rationale": "Documentation must describe the current tree. Specs still win over a brochure."
   }
 ]

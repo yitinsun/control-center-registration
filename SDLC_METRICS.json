@@ -8,6 +8,6 @@
   "stage1_epoch_ms": 1798650300000,
   "stage7_epoch_ms": 1798655615512,
   "end_to_end_latency_ms": 5315512,
-  "jacoco_line_ratio": 0.952853598014888,
-  "updated_at": "2026-12-30T19:29:43Z"
+  "jacoco_line_ratio": 0.925837320574163,
+  "updated_at": "2026-12-30T20:47:30Z"
 }

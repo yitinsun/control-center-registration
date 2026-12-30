@@ -45,7 +45,7 @@ Schema changes after Gate 2, a new HTTP path, `backend/pom.xml` dependencies not
 
 ## Out of the backend v1
 
-Password reset, email verification, OAuth, MFA, admin user management, springdoc, Redis, Kafka, tokens in `localStorage`, CSRF disabled, and any HTTP path not named in `PRD.md`.
+Password reset, email verification, OAuth, MFA, admin user management, Redis, Kafka, tokens in `localStorage`, CSRF disabled, and any HTTP path not named in `PRD.md`. Greenfield v1 excluded springdoc. Signed brownfield playbook 01 added `org.springdoc:springdoc-openapi-starter-webmvc-ui` 3.3.0.
 
 ## Frontend
 

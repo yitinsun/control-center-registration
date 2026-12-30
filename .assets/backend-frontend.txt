@@ -1,4 +1,4 @@
-backend/                          # planned tree; Gate 2 is approved; generate these files in Stage 3
+backend/                          # Spring Boot module; package com.yitinsun.registration
 ├── pom.xml                         # groupId com.yitinsun, artifact registration
 └── src/
     ├── main/
@@ -11,13 +11,17 @@ backend/                          # planned tree; Gate 2 is approved; generate t
     │   │   │   ├── LoginRequest.java
     │   │   │   ├── AuthResponse.java
     │   │   │   ├── UserSummary.java
+    │   │   │   ├── ProblemWriter.java
     │   │   │   └── GlobalExceptionHandler.java     # RFC 9457 ProblemDetail
     │   │   ├── application/
     │   │   │   ├── AuthService.java                # Argon2id, lock, rotation, reuse
-    │   │   │   └── AuthResult.java
+    │   │   │   ├── AuthResult.java
+    │   │   │   ├── AuthFailedException.java
+    │   │   │   └── DuplicateAccountException.java
     │   │   ├── domain/
     │   │   │   ├── UserAccount.java
     │   │   │   ├── RefreshToken.java
+    │   │   │   ├── AuthAuditLog.java
     │   │   │   └── AuthEventType.java
     │   │   ├── persistence/
     │   │   │   ├── UserRepository.java
@@ -28,11 +32,12 @@ backend/                          # planned tree; Gate 2 is approved; generate t
     │   │   │   ├── JwtAuthenticationFilter.java
     │   │   │   ├── RefreshTokenHasher.java         # SHA-256 hex
     │   │   │   └── LoginRateLimiter.java           # Bucket4j, login and register
-    │   │   ├── health/
-    │   │   │   └── (readiness uses the Boot db health indicator)
     │   │   └── config/
     │   │       ├── SecurityConfig.java             # csrf.spa(), STATELESS, unknown path 404
+    │   │       ├── OpenApiConfig.java              # signed springdoc info; same-origin server
     │   │       ├── SecretConfig.java               # JWT_SIGNING_KEY, DB_PASSWORD names
+    │   │       ├── AuthProperties.java
+    │   │       ├── CorsProperties.java
     │   │       ├── JacksonConfig.java
     │   │       └── ObservabilityConfig.java
     │   └── resources/
@@ -47,10 +52,11 @@ backend/                          # planned tree; Gate 2 is approved; generate t
         │       └── V1__init_auth_schema.sql        # same tables; TIMESTAMP WITH TIME ZONE
         └── java/com/yitinsun/registration/
             ├── api/AuthLocalFlowTest.java          # register, login, refresh reuse, /me, unknown path
+            ├── api/BrownfieldPathsTest.java        # swagger docs and closed paths
             ├── application/AuthServiceTest.java    # lock, dummy hash, rotation, reuse
             ├── security/JwtServiceTest.java
             └── persistence/RefreshTokenRepositoryTest.java
-frontend/                         # planned tree; start after backend Gate 4 is green
+frontend/                         # React client; started after backend Gate 4 was green
 ├── package.json
 ├── package-lock.json
 ├── index.html

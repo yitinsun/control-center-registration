@@ -3,9 +3,13 @@ package com.yitinsun.registration.config;
 import com.yitinsun.registration.api.ProblemWriter;
 import com.yitinsun.registration.security.JwtAuthenticationFilter;
 import com.yitinsun.registration.security.LoginRateLimiter;
+import jakarta.servlet.http.HttpServletRequest;
+import java.net.URI;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
@@ -19,7 +23,6 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
 public class SecurityConfig {
@@ -93,13 +96,37 @@ public class SecurityConfig {
 
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
+        return this::corsConfiguration;
+    }
+
+    private CorsConfiguration corsConfiguration(HttpServletRequest request) {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(corsProperties.allowedOrigins());
+        List<String> origins = new ArrayList<>(corsProperties.allowedOrigins());
+        String origin = request.getHeader(HttpHeaders.ORIGIN);
+        if (origin != null && sameHost(request, origin) && !origins.contains(origin)) {
+            origins.add(origin);
+        }
+        config.setAllowedOrigins(origins);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-XSRF-TOKEN"));
         config.setAllowCredentials(true);
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", config);
-        return source;
+        return config;
+    }
+
+    private static boolean sameHost(HttpServletRequest request, String origin) {
+        URI uri;
+        try {
+            uri = URI.create(origin);
+        } catch (IllegalArgumentException ex) {
+            return false;
+        }
+        if (uri.getHost() == null) {
+            return false;
+        }
+        String hostHeader = request.getHeader(HttpHeaders.HOST);
+        String requestHost = hostHeader == null || hostHeader.isBlank()
+                ? request.getServerName()
+                : hostHeader.split(":")[0];
+        return uri.getHost().equalsIgnoreCase(requestHost);
     }
 }
